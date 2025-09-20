@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio de Funciones</title>
+    <style>
+        /* Estilos generales y de la consola */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #0d1117;
+            --secondary-color: #161b22;
+            --accent-color: #2f81f7; /* Azul para un tema de laboratorio */
+            --text-color: #c9d1d9;
+            --error-color: #f85149;
+            --border-color: #30363d;
+            --hint-color: #fdb838;
+            --success-color: #3fb950;
+        }
+
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            font-family: 'Roboto Mono', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background-color: var(--secondary-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 2rem 3rem;
+            width: 100%;
+            max-width: 650px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 5px var(--accent-color);
+        }
+        
+        #info-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1rem;
+            color: var(--hint-color);
+            margin-bottom: 1.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        #experimento-nombre {
+            color: var(--text-color);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            font-weight: 400;
+            height: 25px;
+        }
+
+        h2 {
+            font-size: 1.8rem; /* Ajustado para textos más largos */
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+            word-spacing: 5px;
+        }
+        
+        sup {
+            font-size: 1rem;
+        }
+
+        #respuesta {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        input[type="number"] {
+            background-color: var(--primary-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.5rem;
+            text-align: center;
+            border-radius: 4px;
+            width: 80px;
+            padding: 8px;
+            transition: all 0.2s ease-in-out;
+            -moz-appearance: textfield; /* Firefox */
+        }
+        
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 8px var(--accent-color);
+        }
+
+        button {
+            background-color: var(--success-color);
+            color: var(--primary-color);
+            border: none;
+            border-radius: 5px;
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            margin: 0.5rem;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background-color: #56d364;
+        }
+
+        #siguiente-btn {
+            display: none;
+            background-color: var(--accent-color);
+            color: white;
+        }
+        #siguiente-btn:hover {
+            background-color: #58a6ff;
+        }
+
+        #pista-btn {
+            background-color: var(--hint-color);
+        }
+         #pista-btn:hover {
+            background-color: #ffca6e;
+        }
+
+        #reiniciar-btn {
+            display: none;
+            background-color: #8957e5;
+            color: white;
+        }
+        #reiniciar-btn:hover {
+            background-color: #976aec;
+        }
+
+        #feedback {
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            height: 30px;
+            font-weight: bold;
+        }
+
+        .feedback-correct { color: var(--success-color); }
+        .feedback-incorrect { color: var(--error-color); }
+        .feedback-hint { color: var(--hint-color); }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 20px;
+            background-color: var(--accent-color);
+            border-radius: 5px;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .flash-correct {
+            animation: flash-correct 0.5s ease;
+        }
+        @keyframes flash-correct {
+            0% { box-shadow: 0 0 15px 5px rgba(47, 129, 247, 0); }
+            50% { box-shadow: 0 0 15px 5px rgba(47, 129, 247, 0.7); }
+            100% { box-shadow: 0 0 15px 5px rgba(47, 129, 247, 0); }
+        }
+
+        .shake-error {
+            animation: shake-error 0.5s ease;
+        }
+        @keyframes shake-error {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        
+        .robot-container {
+            margin: 1.5rem auto;
+            width: 80px;
+            height: 80px;
+        }
+        
+        .robot-container svg {
+             width: 100%;
+             height: 100%;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="robot-container">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <!-- Head -->
+                <rect x="25" y="15" width="50" height="40" rx="5" fill="#c9d1d9"/>
+                <!-- Eyes -->
+                <circle cx="40" cy="35" r="5" fill="#0d1117"/>
+                <circle cx="60" cy="35" r="5" fill="#0d1117"/>
+                <circle id="eye-light-left" cx="42" cy="33" r="1.5" fill="white"/>
+                <circle id="eye-light-right" cx="62" cy="33" r="1.5" fill="white"/>
+                <!-- Antenna -->
+                <line x1="50" y1="15" x2="50" y2="5" stroke="#c9d1d9" stroke-width="2"/>
+                <circle cx="50" cy="5" r="3" fill="#fdb838"/>
+                <!-- Body -->
+                <rect x="15" y="55" width="70" height="30" rx="5" fill="#c9d1d9"/>
+            </svg>
+        </div>
+    
+        <h1>Laboratorio de Funciones</h1>
+
+        <div id="info-display">
+            <span id="score">Puntuación: 0</span>
+            <span id="streak">Racha: 0x</span>
+        </div>
+        
+        <div class="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+        
+        <h3 id="experimento-nombre"></h3>
+        <div id="problema"></div>
+        <div id="respuesta"></div>
+        
+        <div class="controls">
+            <button id="verificar-btn">Calcular</button>
+            <button id="pista-btn">Pedir Pista</button>
+            <button id="siguiente-btn">Siguiente Experimento</button>
+            <button id="reiniciar-btn">Empezar de Nuevo</button>
+        </div>
+        <div id="feedback"></div>
+    </div>
+
+    <script>
+        // --- GENERADORES DE EXPERIMENTOS ---
+        const experimentos = [
+            {
+                nombre: "Experimento 1: Evaluación de Funciones",
+                exito: "¡Cálculo correcto! El robot procesa el dato.",
+                generator: () => {
+                    const a = 2;
+                    const b = Math.floor(Math.random() * 5) + 1; // 1 to 5
+                    const c = Math.floor(Math.random() * 10) + 1; // 1 to 10
+                    const x = Math.floor(Math.random() * 4) + 1; // 1 to 4
+                    
+                    const resultado = a * (x*x) + b * x + c;
+                    const problema = `Dada f(x) = ${a}x<sup>2</sup> + ${b}x + ${c}, calcula f(${x}).`;
+                    const respuestaHTML = `f(${x}) = <input type="number" id="resultado" placeholder="?">`;
+                    const verificar = () => document.getElementById('resultado').value.trim() === resultado.toString();
+                    const pista = `Reemplaza cada 'x' en la fórmula con el número ${x} y resuelve.`;
+                    return { problema, respuestaHTML, verificar, pista };
+                }
+            },
+            {
+                nombre: "Experimento 2: Evaluación con Negativos",
+                exito: "¡Precisión absoluta! El sistema es estable.",
+                generator: () => {
+                    const a = 3;
+                    const b = Math.floor(Math.random() * 5) + 1; // 1 to 5
+                    const c = Math.floor(Math.random() * 10) + 1; // 1 to 10
+                    const x = -1 * (Math.floor(Math.random() * 3) + 1); // -1 to -3
+                    
+                    const resultado = a * (x*x) + b * x + c;
+                    const problema = `Analizando f(x) = ${a}x<sup>2</sup> + ${b}x + ${c}, calcula f(${x}).`;
+                    const respuestaHTML = `f(${x}) = <input type="number" id="resultado" placeholder="?">`;
+                    const verificar = () => document.getElementById('resultado').value.trim() === resultado.toString();
+                    const pista = `Cuidado con los signos. Recuerda que (${x}) al cuadrado es positivo.`;
+                    return { problema, respuestaHTML, verificar, pista };
+                }
+            },
+            {
+                nombre: "Experimento 3: Encontrando la Entrada",
+                exito: "¡Variable encontrada! El experimento avanza.",
+                generator: () => {
+                    const pendiente = Math.floor(Math.random() * 4) + 2; // 2 to 5
+                    const intercepto = Math.floor(Math.random() * 10) + 1; // 1 to 10
+                    const x_correcto = Math.floor(Math.random() * 5) + 1; // 1 to 5
+                    const resultado = pendiente * x_correcto + intercepto;
+                    
+                    const problema = `Si f(x) = ${pendiente}x + ${intercepto} y f(x) = ${resultado}, ¿cuál es el valor de x?`;
+                    const respuestaHTML = `x = <input type="number" id="resultado" placeholder="?">`;
+                    const verificar = () => document.getElementById('resultado').value.trim() === x_correcto.toString();
+                    const pista = `Plantea: ${pendiente}x + ${intercepto} = ${resultado}. Ahora, despeja x.`;
+                    return { problema, respuestaHTML, verificar, pista };
+                }
+            },
+            {
+                nombre: "Experimento 4: Dominio con División",
+                exito: "¡Restricción identificada! Sistema seguro.",
+                generator: () => {
+                    const num = Math.floor(Math.random() * 9) + 1; // 1 to 9
+                    const problema = `En g(x) = (2x+1) / (x - ${num}), ¿qué valor de x NO está en el dominio?`;
+                    const respuestaHTML = `x ≠ <input type="number" id="resultado" placeholder="?">`;
+                    const verificar = () => document.getElementById('resultado').value.trim() === num.toString();
+                    const pista = `El denominador (x - ${num}) no puede ser cero. ¿Qué valor de x causa eso?`;
+                    return { problema, respuestaHTML, verificar, pista };
+                }
+            },
+            {
+                nombre: "Experimento 5: Dominio con Raíz",
+                exito: "¡Límite de dominio calculado!",
+                generator: () => {
+                    const a = Math.floor(Math.random() * 3) + 2; // 2 to 4
+                    const b = a * (Math.floor(Math.random() * 5) + 1); // Múltiplo de a
+                    const x_valido = -b / a;
+                    const problema = `Para h(x) = √(${a}x + ${b}), ¿a partir de qué valor es válido el dominio?`;
+                    const respuestaHTML = `x ≥ <input type="number" id="resultado" placeholder="?">`;
+                    const verificar = () => document.getElementById('resultado').value.trim() === x_valido.toString();
+                    const pista = `Lo de adentro de la raíz debe ser ≥ 0. Resuelve ${a}x + ${b} ≥ 0.`;
+                    return { problema, respuestaHTML, verificar, pista };
+                }
+            },
+            {
+                nombre: "Experimento 6: Análisis de Función Lineal",
+                exito: "¡Componentes de función analizados!",
+                generator: () => {
+                    const pendiente = (Math.floor(Math.random() * 19) - 9) || 1; // -9 to 9, but not 0
+                    const intercepto = (Math.floor(Math.random() * 19) - 9); // -9 to 9
+                    const sign = intercepto >= 0 ? '+' : '-';
+                    const problema = `En f(x) = ${pendiente}x ${sign} ${Math.abs(intercepto)}, identifica sus componentes.`;
+                    const respuestaHTML = `Pendiente(m)= <input type="number" id="m" style="width: 60px;"> Intercepto(b)= <input type="number" id="b" style="width: 60px;">`;
+                    const verificar = () => document.getElementById('m').value.trim() === pendiente.toString() && document.getElementById('b').value.trim() === intercepto.toString();
+                    const pista = `Recuerda la forma y = mx + b. El número que multiplica a 'x' es 'm'.`;
+                    return { problema, respuestaHTML, verificar, pista };
+                }
+            },
+        ];
+
+        // --- LÓGICA DEL JUEGO ---
+        let experimentoActual = 0;
+        let experimentoActualData = {};
+        let puntuacion = 0;
+        let racha = 0;
+        const gameContainer = document.querySelector('.game-container');
+        const experimentoNombreDisplay = document.getElementById('experimento-nombre');
+        const problemaDiv = document.getElementById('problema');
+        const respuestaDiv = document.getElementById('respuesta');
+        const feedbackDiv = document.getElementById('feedback');
+        const verificarBtn = document.getElementById('verificar-btn');
+        const siguienteBtn = document.getElementById('siguiente-btn');
+        const pistaBtn = document.getElementById('pista-btn');
+        const reiniciarBtn = document.getElementById('reiniciar-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreDisplay = document.getElementById('score');
+        const streakDisplay = document.getElementById('streak');
+        
+        let audioCtx;
+        function playSound(type) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'success') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
+            } else { // error
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(100, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+            }
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.4);
+        }
+
+        function updateInfoDisplay() {
+            scoreDisplay.textContent = `Puntuación: ${puntuacion}`;
+            streakDisplay.textContent = `Racha: ${racha}x`;
+        }
+
+        function updateProgressBar() {
+            const progress = (experimentoActual / experimentos.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function cargarExperimento(index) {
+            const expGenerator = experimentos[index];
+            experimentoActualData = expGenerator.generator();
+
+            experimentoNombreDisplay.textContent = expGenerator.nombre;
+            
+            const h2 = document.createElement('h2');
+            h2.innerHTML = experimentoActualData.problema;
+            
+            problemaDiv.innerHTML = '';
+            problemaDiv.appendChild(h2);
+            
+            respuestaDiv.innerHTML = experimentoActualData.respuestaHTML;
+            
+            if (respuestaDiv.querySelector('input')) {
+                respuestaDiv.querySelector('input').focus();
+            }
+            
+            feedbackDiv.textContent = '';
+            feedbackDiv.className = '';
+            verificarBtn.style.display = 'inline-block';
+            pistaBtn.style.display = 'inline-block';
+            siguienteBtn.style.display = 'none';
+            reiniciarBtn.style.display = 'none';
+            updateProgressBar();
+            updateInfoDisplay();
+        }
+
+        verificarBtn.addEventListener('click', () => {
+            gameContainer.classList.remove('shake-error', 'flash-correct');
+
+            if (experimentoActualData.verificar()) {
+                playSound('success');
+                racha++;
+                puntuacion += 100 + (racha * 10);
+                updateInfoDisplay();
+
+                gameContainer.classList.add('flash-correct');
+                feedbackDiv.textContent = experimentos[experimentoActual].exito;
+                feedbackDiv.className = 'feedback-correct';
+                verificarBtn.style.display = 'none';
+                pistaBtn.style.display = 'none';
+
+                if (experimentoActual < experimentos.length - 1) {
+                    siguienteBtn.style.display = 'inline-block';
+                } else {
+                    setTimeout(() => {
+                        experimentoNombreDisplay.textContent = '';
+                        problemaDiv.innerHTML = "<h2>¡Experimentos Completados!</h2>";
+                        respuestaDiv.innerHTML = `<p style='font-size: 1.2rem;'>Puntuación Final: ${puntuacion}</p><p style='font-size: 1.2rem;'>¡Eres un científico experto!</p>`;
+                        verificarBtn.style.display = 'none';
+                        pistaBtn.style.display = 'none';
+                        siguienteBtn.style.display = 'none';
+                        reiniciarBtn.style.display = 'inline-block';
+                        feedbackDiv.textContent = '';
+                        experimentoActual++;
+                        updateProgressBar();
+                    }, 1500);
+                }
+            } else {
+                playSound('error');
+                racha = 0;
+                updateInfoDisplay();
+                gameContainer.classList.add('shake-error');
+                feedbackDiv.textContent = "Cálculo incorrecto. Revisa tus números.";
+                feedbackDiv.className = 'feedback-incorrect';
+                setTimeout(() => gameContainer.classList.remove('shake-error'), 500);
+            }
+        });
+
+        pistaBtn.addEventListener('click', () => {
+            feedbackDiv.textContent = `Pista del Asistente: ${experimentoActualData.pista}`;
+            feedbackDiv.className = 'feedback-hint';
+            puntuacion -= 10; // Pequeña penalización por usar pista
+            updateInfoDisplay();
+        });
+
+        siguienteBtn.addEventListener('click', () => {
+            experimentoActual++;
+            if (experimentoActual < experimentos.length) {
+                cargarExperimento(experimentoActual);
+            }
+        });
+
+        reiniciarBtn.addEventListener('click', () => {
+            experimentoActual = 0;
+            puntuacion = 0;
+            racha = 0;
+            cargarExperimento(experimentoActual);
+        });
+
+        window.onload = () => {
+            cargarExperimento(experimentoActual);
+        };
+    </script>
+</body>
+</html>
+
